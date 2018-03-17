@@ -57,8 +57,37 @@ During a **given run** of the ETL, these ids are all generated and assigned righ
 
 That is, if the ETL process had run before Aria was added to the game, Cecil (Dark Knight) would have been given the CharacterId of 50. Runs after adding her to the game now yield CharacterId of 51 for Cecil (Dark Knight).
 
-The ETL process is intended to run about once a week, to catch up with new data from the latest events. The point to take away from this is that you can't persist an object id somewhere and call the api using it significantly later and have a guarantee that the id will refer to the same object as it did when you persisted it. Within each usage session, you'll want to get the id's of any objects you are interested in from the proper IdList.
+The ETL process is intended to run about once a week, to catch up with new data from the latest events. The point to take away from this is that you can't persist an object id somewhere and call the api using it significantly later and have a guarantee that the id will refer to the same object as it did when you persisted it. Within each usage session, you'll want to get the id's of any objects you are interested in from the proper _IdList_.
 
 ### IdLists ###
+
+The api exposes IdList endpoints to provide an easy way for callers to determine the id they need to get data for one specific object (like a specific Character). For example, if you want to find out the CharacterId for Bartz, you would call http://ffrkapi.azurewebsites.net/api/v1.0/IdLists/Character. The returned data looks like:
+
+``` csharp
+
+[
+    {
+        "key": 1,
+        "value": "Tyro"
+    },
+    {
+        "key": 2,
+        "value": "Elarra"
+    },
+    // other characters
+    {
+        "key": 73,
+        "value": "Bartz"
+    },
+    {
+        "key": 74,
+        "value": "Faris"
+    },
+    // other characters
+]
+```
+You would just need to scan the list until you saw that value Bartz had a key (or CharacterId, in this case) of 73. If this api were being used to feed a user interface such as a web site, you can imagine using the IdList as the data source for a dropdown where the users would see Character names and pick one for the web page to use as the id for another endpoint of the api.
+
+Each type of object (and there is one type of object for each sheet of the Enlir data) has its own IdList endpoint.
 
 ### TypeLists###
