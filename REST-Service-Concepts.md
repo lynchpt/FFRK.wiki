@@ -90,4 +90,4 @@ You would just need to scan the list until you saw that value Bartz had a key (o
 
 Each type of object (and there is one type of object for each sheet of the Enlir data) has its own IdList endpoint.
 
-### TypeLists###
+### TypeLists ###
