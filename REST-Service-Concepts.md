@@ -57,7 +57,7 @@ During a **given run** of the ETL, these ids are all generated and assigned righ
 
 That is, if the ETL process had run before Aria was added to the game, Cecil (Dark Knight) would have been given the CharacterId of 50. Runs after adding her to the game now yield CharacterId of 51 for Cecil (Dark Knight).
 
-The ETL process is intended to run about once a week, to catch up with new data from the latest events. The point to take away from this is that you can't persist an object id somewhere and call the api using it significantly later and have a guarantee that the id will refer to the same object as it did when you persisted it. Within each usage session, you'll want to get the id's of any objects you are interested in from the proper _IdList_.
+The ETL process is intended to run about once a week, to catch up with new data from the latest events. The point to take away from this is that you can't persist an object id somewhere and call the api using it significantly later and have a guarantee that the id will refer to the same object as it did when you persisted it. Within each usage session, you'll want to get the id's of any objects you are interested in from the proper IdList.
 
 ### IdLists ###
 
@@ -88,6 +88,60 @@ The api exposes IdList endpoints to provide an easy way for callers to determine
 ```
 You would just need to scan the list until you saw that value Bartz had a key (or CharacterId, in this case) of 73. If this api were being used to feed a user interface such as a web site, you can imagine using the IdList as the data source for a dropdown where the users would see Character names and pick one for the web page to use as the id for another endpoint of the api.
 
-Each type of object (and there is one type of object for each sheet of the Enlir data) has its own IdList endpoint.
+Each type of object has its own IdList endpoint, but you can also find out the full set of IdLists by calling the top level IdLists endpoint: http://ffrkapi.azurewebsites.net/api/v1.0/IdLists/ . If you expect to need multiple IdLists during your use of the api, you can call this endpoint and store the full set in memory so you don't have to make several individual IdList calls.
 
 ### TypeLists ###
+
+We have spoken so far primarily of using an object id to call an api endpoint to get data for that specific object. An example of this would be using the CharacterId of 73 to call the Characters endpoint http://ffrkapi.azurewebsites.net/api/v1.0/Characters/73 to get data for Bartz.
+
+However, the api supports many endpoints that lets you get data for all objects that have certain types of data in common. Examples would be getting all Characters that belong to Final Fantasy VI (i.e., that have a RealmType of 6), getting all Characters that can use Swords (have access to EquipmentType of 2), or getting all SoulBreaks that do Ice damage (have an Element of 7). The endpoints you would use for these cases are
+
+- http://ffrkapi.azurewebsites.net/api/v1.0/Characters/RealmType/6 
+- http://ffrkapi.azurewebsites.net/api/v1.0/Characters/Equipment/2 
+- http://ffrkapi.azurewebsites.net/api/v1.0/SoulBreaks/Element/7 
+
+You access and use TypeList data in a very similar way to IdList data. You call the TypeList endpoint for the particular TypeList you want, scan the list of values to find the one you are interested in and the corresponding Key as your TypeList id. To prepare for the SoulBreak element example above, you would call http://ffrkapi.azurewebsites.net/api/v1.0/TypeLists/ElementType, which would return something like:
+
+``` csharp
+
+[
+    {
+        "key": 0,
+        "value": "Unknown"
+    },
+    {
+        "key": 1,
+        "value": ""
+    },
+    {
+        "key": 2,
+        "value": "-"
+    },
+    {
+        "key": 3,
+        "value": "Dark"
+    },
+    {
+        "key": 4,
+        "value": "Earth"
+    },
+    // others
+    {
+        "key": 7,
+        "value": "Ice"
+    },
+    // others
+]
+
+```
+
+You would scan the list until you saw "Ice", and then use the associated Key of 7 in your api call.
+
+Odd values like "Unknown", "", and "-" (Keys 0, 1, and 2) appear in the TypeList because they appear in the underlying Enlir data and the ETL process uses string matching between the TypeLists and Enlir data to assign the proper TypeList value to objects.
+
+Unlike IdList ids, which are generated, the TypeLists are hand-coded. In theory, this means that they could be more stable, but you still shouldn't count on TypeList ids being the same across your usages sessions of the api over time. For instance, you'll note that the Element TypeList is arranged such that the values representing each element appear in alphabetical order. If the game ever adds another element type, I would probably insert that element into its alphabetical place, which would chnage the keys of elements further down in the list.
+
+Each type has its own TypeLists endpoint, but you can also find out the full set of TypeLists by calling the top level TypeLists endpoint: http://ffrkapi.azurewebsites.net/api/v1.0/TypeLists/ . If you expect to need mutiple TypeLists during your use of the api, you can call this endpoint and store the full set in memory so you don't have to make several individual TypeList calls.
+
+
+
