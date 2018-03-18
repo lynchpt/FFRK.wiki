@@ -1,4 +1,4 @@
-## REST Service - Concepts ##
+## REST Api - Concepts ##
 
 ### Hierarchy / Containment ###
 
